@@ -1,0 +1,19 @@
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+.DS_Store
+Thumbs.db
+
+# Datasets and generated features
+
+# Large model checkpoints
+
+
+.sf/
+
+dataset/

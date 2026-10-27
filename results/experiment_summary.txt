@@ -1,0 +1,633 @@
+======================================================================
+VTAD - EXPERIMENT SUMMARY
+Video Temporal Anomaly Detection
+======================================================================
+
+PROJECT
+----------------------------------------------------------------------
+Approach:
+ViT-DINO feature extraction + GRU temporal modeling
+
+Objective:
+Detect anomalous activities in video sequences and provide
+real-time anomaly detection using a laptop camera.
+
+======================================================================
+1. DATASET
+======================================================================
+
+Training videos:
+Normal  : 100
+Anomaly : 560
+Total   : 660
+
+Validation videos:
+Normal  : 20
+Anomaly : 103
+Total   : 123
+
+Test videos:
+Normal  : 66
+Anomaly : 57
+Total   : 123
+
+Total videos used:
+906
+
+Frames sampled per video:
+16
+
+Feature dimension per frame:
+768
+
+Feature tensor per video:
+16 × 768
+
+Feature integrity:
+Training:
+  Normal features  : 100/100 valid
+  Anomaly features : 560/560 valid
+
+Validation:
+  Normal features  : 20/20 valid
+  Anomaly features : 103/103 valid
+
+No corrupted or invalid feature files were detected
+during the integrity checks.
+
+======================================================================
+2. FEATURE EXTRACTION
+======================================================================
+
+Feature extractor:
+Vision Transformer (ViT-DINO)
+
+Input image size:
+224 × 224
+
+Output feature dimension:
+768
+
+Training feature extraction:
+Processed : 650
+Skipped   : 10
+Failed    : 0
+
+Validation feature extraction:
+Processed : 123
+Skipped   : 0
+Failed    : 0
+
+Each video was represented as a sequence of 16 frame-level
+768-dimensional feature vectors.
+
+======================================================================
+3. BASELINE GRU MODEL
+======================================================================
+
+Architecture:
+
+ViT-DINO
+    ↓
+16 × 768 feature sequence
+    ↓
+GRU
+    ↓
+Hidden size = 128
+    ↓
+Linear 128 → 64
+    ↓
+ReLU
+    ↓
+Dropout = 0.2
+    ↓
+Linear 64 → 2
+    ↓
+Normal / Anomaly
+
+Training configuration:
+
+Batch size     : 8
+Learning rate  : 0.001
+Epochs         : 10
+Optimizer      : Adam
+Loss           : Weighted Cross Entropy
+Random seed    : 42
+Device         : CPU
+
+Class weights:
+
+Normal  : 3.3000
+Anomaly : 0.5893
+
+======================================================================
+4. BASELINE TRAINING RESULTS
+======================================================================
+
+Epoch   Train Loss   Valid Loss   Train Acc   Valid Acc
+        Train F1     Valid F1
+
+1       0.4404       0.4127       0.8591      0.8537
+        0.9148       0.9174
+
+2       0.1653       0.5957       0.9470      0.7642
+        0.9684       0.8557
+
+3       0.0512       0.7611       0.9864      0.8211
+        0.9919       0.8962
+
+4       0.0121       0.9950       0.9970      0.8374
+        0.9982       0.9065
+
+5       0.0033       1.1775       1.0000      0.8293
+        1.0000       0.9023
+
+6       0.0011       1.2224       1.0000      0.8293
+        1.0000       0.9023
+
+7       0.0009       1.2834       1.0000      0.8293
+        1.0000       0.9023
+
+8       0.0005       1.3217       1.0000      0.8374
+        1.0000       0.9074
+
+9       0.0004       1.3558       1.0000      0.8374
+        1.0000       0.9074
+
+10      0.0004       1.3930       1.0000      0.8374
+        1.0000       0.9074
+
+Best validation epoch:
+1
+
+Best validation F1:
+0.9174
+
+Training time:
+53.3 seconds
+
+======================================================================
+5. BASELINE TEST EVALUATION
+======================================================================
+
+Decision threshold:
+0.50
+
+Accuracy:
+0.7317
+
+Precision:
+0.6429
+
+Recall:
+0.9474
+
+F1 Score:
+0.7660
+
+Confusion Matrix:
+
+                 Predicted
+                 Normal  Anomaly
+
+Actual Normal       36      30
+Actual Anomaly       3      54
+
+False Positive Rate:
+0.4545
+
+False Negative Rate:
+0.0526
+
+======================================================================
+6. THRESHOLD ANALYSIS
+======================================================================
+
+Threshold selection was performed using validation data.
+
+Validation results:
+
+Threshold   Precision   Recall   F1
+
+0.50        0.8696      0.9709   0.9174
+0.55        0.8696      0.9709   0.9174
+0.60        0.8750      0.9515   0.9116
+0.65        0.8909      0.9515   0.9202
+0.70        0.8879      0.9223   0.9048
+0.75        0.8846      0.8932   0.8889
+0.80        0.8812      0.8641   0.8725
+0.85        0.9043      0.8252   0.8629
+0.90        0.9231      0.6990   0.7956
+0.95        1.0000      0.4854   0.6536
+
+Best validation threshold by F1:
+
+Threshold:
+0.65
+
+Validation Precision:
+0.8909
+
+Validation Recall:
+0.9515
+
+Validation F1:
+0.9202
+
+Validation Normal Recall:
+0.4000
+
+Validation FPR:
+0.6000
+
+Validation FNR:
+0.0485
+
+======================================================================
+7. THRESHOLD-CALIBRATED TEST RESULT
+======================================================================
+
+Selected threshold:
+0.65
+
+The threshold was selected using validation data before
+evaluation on the test set.
+
+Test results:
+
+Accuracy:
+0.7967
+
+Precision:
+0.7162
+
+Recall:
+0.9298
+
+F1 Score:
+0.8092
+
+Normal Recall:
+0.6818
+
+False Positive Rate:
+0.3182
+
+False Negative Rate:
+0.0702
+
+Confusion Matrix:
+
+                 Predicted
+                 Normal  Anomaly
+
+Actual Normal       45      21
+Actual Anomaly       4      53
+
+Improvement over threshold 0.50:
+
+Accuracy:
++0.0650
+
+Precision:
++0.0734
+
+Recall:
+-0.0175
+
+F1 Score:
++0.0432
+
+Normal Recall:
++0.1364
+
+False Positive Rate:
+-0.1364
+
+False Negative Rate:
++0.0175
+
+======================================================================
+8. EXPERIMENT 3 - EARLY STOPPING
+======================================================================
+
+Purpose:
+Reduce unnecessary training caused by overfitting.
+
+Configuration:
+Patience = 2
+
+Results:
+
+Epoch 1:
+Train F1 = 0.9148
+Valid F1 = 0.9174
+
+Epoch 2:
+Train F1 = 0.9684
+Valid F1 = 0.8557
+
+Epoch 3:
+Train F1 = 0.9919
+Valid F1 = 0.8962
+
+Early stopping triggered after epoch 3.
+
+Best epoch:
+1
+
+Best validation F1:
+0.9174
+
+Training time:
+12.0 seconds
+
+Conclusion:
+Early stopping reduced unnecessary training but did not
+improve the best validation F1 over the baseline.
+
+======================================================================
+9. EXPERIMENT 4 - STRONGER DROPOUT
+======================================================================
+
+Purpose:
+Investigate whether stronger classifier regularization
+reduces overfitting and improves validation performance.
+
+Change:
+Dropout 0.2 → 0.5
+
+Results:
+
+Epoch 1:
+Train F1 = 0.9024
+Valid F1 = 0.9174
+
+Epoch 2:
+Train F1 = 0.9580
+Valid F1 = 0.8857
+
+Epoch 3:
+Train F1 = 0.9838
+Valid F1 = 0.8920
+
+Early stopping triggered.
+
+Best epoch:
+1
+
+Best validation F1:
+0.9174
+
+Training time:
+10.8 seconds
+
+Conclusion:
+Increasing dropout reduced training performance and
+regularized the model, but did not improve the best
+validation F1.
+
+======================================================================
+10. EXPERIMENT 5 - GRU ABLATION
+======================================================================
+
+Purpose:
+Determine whether explicit temporal modeling using GRU
+provides an advantage over simple temporal averaging.
+
+Ablation architecture:
+
+16 × 768 features
+    ↓
+Mean temporal pooling
+    ↓
+768-dimensional vector
+    ↓
+Classifier
+    ↓
+Normal / Anomaly
+
+Results:
+
+Epoch 1:
+Train F1 = 0.9045
+Valid F1 = 0.8826
+
+Epoch 2:
+Train F1 = 0.9551
+Valid F1 = 0.8940
+
+Epoch 3:
+Train F1 = 0.9735
+Valid F1 = 0.8879
+
+Epoch 4:
+Train F1 = 0.9847
+Valid F1 = 0.9065
+
+Epoch 5:
+Train F1 = 0.9946
+Valid F1 = 0.8981
+
+Epoch 6:
+Train F1 = 0.9991
+Valid F1 = 0.9023
+
+Early stopping triggered.
+
+Best epoch:
+4
+
+Best validation F1:
+0.9065
+
+Training time:
+16.4 seconds
+
+Comparison:
+
+GRU model:
+Validation F1 = 0.9174
+
+No-GRU model:
+Validation F1 = 0.9065
+
+GRU improvement:
++0.0109
++1.09 percentage points
+
+Conclusion:
+The GRU provided a measurable improvement over simple
+mean temporal pooling, supporting the use of explicit
+temporal modeling.
+
+======================================================================
+11. FINAL SELECTED CONFIGURATION
+======================================================================
+
+Feature extractor:
+ViT-DINO
+
+Frames per video:
+16
+
+Feature dimension:
+768
+
+Temporal model:
+GRU
+
+GRU hidden size:
+128
+
+Classifier:
+128 → 64 → 2
+
+Classifier dropout:
+0.2
+
+Optimizer:
+Adam
+
+Learning rate:
+0.001
+
+Batch size:
+8
+
+Loss:
+Weighted Cross Entropy
+
+Random seed:
+42
+
+Decision threshold:
+0.65
+
+======================================================================
+12. FINAL TEST PERFORMANCE
+======================================================================
+
+Final selected test result:
+
+Accuracy:
+79.67%
+
+Precision:
+71.62%
+
+Recall:
+92.98%
+
+F1 Score:
+80.92%
+
+False Positive Rate:
+31.82%
+
+False Negative Rate:
+7.02%
+
+Confusion Matrix:
+
+                 Predicted
+                 Normal  Anomaly
+
+Actual Normal       45      21
+Actual Anomaly       4      53
+
+======================================================================
+13. MAIN RESEARCH FINDINGS
+======================================================================
+
+1. The ViT-DINO + GRU architecture successfully extracts
+   spatial features and models temporal information from
+   video sequences.
+
+2. The baseline model achieved 76.60% test F1 at a
+   decision threshold of 0.50.
+
+3. Validation-based threshold calibration to 0.65 improved
+   test F1 to 80.92%.
+
+4. Accuracy improved from 73.17% to 79.67%.
+
+5. False positive rate decreased from 45.45% to 31.82%.
+
+6. Anomaly recall remained high at 92.98%.
+
+7. Early stopping reduced unnecessary training but did not
+   improve validation F1.
+
+8. Increasing classifier dropout from 0.2 to 0.5 did not
+   improve validation F1.
+
+9. The GRU achieved 91.74% validation F1 compared with
+   90.65% for the no-GRU mean-pooling ablation.
+
+10. The ablation result supports explicit temporal modeling
+    using GRU for video anomaly detection.
+
+======================================================================
+14. IMPORTANT FILES
+======================================================================
+
+Baseline model:
+models/trained/best_gru_model.pth
+
+Baseline training history:
+models/trained/training_history.pt
+
+Experiment 3:
+models/trained/experiment_3/
+
+Experiment 4:
+models/trained/experiment_4/
+
+Experiment 5:
+models/trained/experiment_5/
+
+Training figures:
+results/figures/loss_curve.png
+results/figures/accuracy_curve.png
+results/figures/f1_curve.png
+
+Baseline test results:
+results/test_results.txt
+
+======================================================================
+15. PAPER STATUS
+======================================================================
+
+Completed:
+
+[✓] Dataset preparation
+[✓] Feature extraction
+[✓] Feature integrity validation
+[✓] ViT feature extraction
+[✓] GRU temporal model
+[✓] Baseline training
+[✓] Training history
+[✓] Training curves
+[✓] Baseline test evaluation
+[✓] Threshold analysis
+[✓] Threshold calibration
+[✓] Early stopping experiment
+[✓] Dropout experiment
+[✓] GRU ablation study
+
+Remaining:
+
+[ ] Final paper Results & Discussion
+[ ] Final confusion matrix figure
+[ ] Experimental comparison table
+[ ] Methodology diagrams
+[ ] Real-time camera inference
+[ ] Web interface
+[ ] Final system testing
+[ ] Paper formatting and references
+[ ] Final paper review
+
+======================================================================
+END OF EXPERIMENT SUMMARY
+======================================================================

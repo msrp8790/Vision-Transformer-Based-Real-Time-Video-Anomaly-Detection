@@ -1,0 +1,22 @@
+VTAD FINAL TEST RESULTS
+============================================================
+
+Test videos: 123
+Accuracy: 0.7317
+Precision: 0.6429
+Recall: 0.9474
+F1 Score: 0.7660
+
+Confusion Matrix
+[[36 30]
+ [ 3 54]]
+
+Classification Report
+              precision    recall  f1-score   support
+
+      Normal     0.9231    0.5455    0.6857        66
+     Anomaly     0.6429    0.9474    0.7660        57
+
+    accuracy                         0.7317       123
+   macro avg     0.7830    0.7464    0.7258       123
+weighted avg     0.7932    0.7317    0.7229       123
